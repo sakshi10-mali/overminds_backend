@@ -1,4 +1,4 @@
-const express = require('express');
+import express from 'express';
 
 function validateContactBody(body) {
   const { name, email, phone, subject, message } = body || {};
@@ -8,7 +8,7 @@ function validateContactBody(body) {
   return { ok: true, value: { name, email, phone, subject, message } };
 }
 
-function contactRouter({ transporter, receiverEmail, fromEmail }) {
+export function contactRouter({ transporter, receiverEmail, fromEmail }) {
   const router = express.Router();
 
   router.post('/', async (req, res) => {
@@ -56,13 +56,10 @@ Overminds Team`
 
       await Promise.all([adminEmailPromise, userEmailPromise]);
       return res.status(200).json({ success: true });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: 'Unable to send email right now.' });
     }
   });
 
   return router;
 }
-
-module.exports = { contactRouter };
-

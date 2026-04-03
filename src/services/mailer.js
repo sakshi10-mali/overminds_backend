@@ -1,6 +1,6 @@
-const nodemailer = require('nodemailer');
+import nodemailer from 'nodemailer';
 
-function createTransporter(smtp) {
+export function createTransporter(smtp) {
   return nodemailer.createTransport({
     host: smtp.host,
     port: smtp.port,
@@ -18,6 +18,3 @@ function createTransporter(smtp) {
     }
   });
 }
-
-module.exports = { createTransporter };
-

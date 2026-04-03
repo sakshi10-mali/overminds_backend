@@ -1,15 +1,14 @@
-const { createApp } = require('./app');
-const env = require('./config/env');
-const { createTransporter } = require('./services/mailer');
+import { createApp } from './app.js';
+import { contactReceiverEmail, port, smtp } from './config/env.js';
+import { createTransporter } from './services/mailer.js';
 
-const transporter = createTransporter(env.smtp);
+const transporter = createTransporter(smtp);
 const app = createApp({
   transporter,
-  receiverEmail: env.contactReceiverEmail,
-  fromEmail: env.smtp.from
+  receiverEmail: contactReceiverEmail,
+  fromEmail: smtp.from
 });
 
-app.listen(env.port, () => {
-  console.log(`Backend running on port ${env.port}`);
+app.listen(port, () => {
+  console.log(`Backend running on port ${port}`);
 });
-

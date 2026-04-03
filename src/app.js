@@ -1,9 +1,9 @@
-const express = require('express');
-const cors = require('cors');
+import express from 'express';
+import cors from 'cors';
 
-const { contactRouter } = require('./routes/contact');
+import { contactRouter } from './routes/contact.js';
 
-function createApp({ transporter, receiverEmail, fromEmail }) {
+export function createApp({ transporter, receiverEmail, fromEmail }) {
   const app = express();
 
   app.use(cors());
@@ -22,6 +22,3 @@ function createApp({ transporter, receiverEmail, fromEmail }) {
 
   return app;
 }
-
-module.exports = { createApp };
-
