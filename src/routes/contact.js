@@ -11,14 +11,18 @@ function validateContactBody(body) {
 export function contactRouter({ transporter, receiverEmail, fromEmail }) {
   const router = express.Router();
 
-  router.post('/', async (req, res) => {
+  router.post('/', (req, res) => {
     const validation = validateContactBody(req.body);
     if (!validation.ok) return res.status(400).json({ error: validation.error });
 
     const { name, email, phone, subject, message } = validation.value;
 
-    try {
-      const adminEmailPromise = transporter.sendMail({
+    // Send success response immediately to keep response time < 1s
+    res.status(200).json({ success: true });
+
+    // Process emails in the background
+    Promise.all([
+      transporter.sendMail({
         from: `"Overminds Contact" <${fromEmail}>`,
         to: receiverEmail,
         replyTo: email,
@@ -33,9 +37,8 @@ Subject: ${subject}
 Message:
 ${message}
 `
-      });
-
-      const userEmailPromise = transporter.sendMail({
+      }),
+      transporter.sendMail({
         from: `"Overminds" <${fromEmail}>`,
         to: email,
         subject: 'Thank you for contacting Overminds',
@@ -52,13 +55,10 @@ Your submitted details:
 
 Best regards,
 Overminds Team`
-      });
-
-      await Promise.all([adminEmailPromise, userEmailPromise]);
-      return res.status(200).json({ success: true });
-    } catch {
-      return res.status(500).json({ error: 'Unable to send email right now.' });
-    }
+      })
+    ]).catch((error) => {
+      console.error('Background email sending failed:', error);
+    });
   });
 
   return router;
